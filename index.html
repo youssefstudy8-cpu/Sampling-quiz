@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive Lab Safety & Analytical Chemistry Quiz</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --success-text: #065f46;
+      --error-bg: #fef2f2;
+      --error-border: #ef4444;
+      --error-text: #991b1b;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent-ar: #0f766e;
+      --accent-ar-bg: #f0fdfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 60px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 24px auto 0;
+      padding: 0 16px;
+    }
+
+    .score-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+    }
+
+    .score-stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .stat-pill {
+      background: var(--bg);
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-correct { color: var(--success-text); background: var(--success-bg); border-color: #a7f3d0; }
+    .stat-wrong { color: var(--error-text); background: var(--error-bg); border-color: #fecaca; }
+
+    .btn-reset {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: background 0.2s;
+    }
+
+    .btn-reset:hover {
+      background: #172554;
+    }
+
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .section-title {
+      font-size: 1.3rem;
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .question-item {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .question-item:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .q-text {
+      font-weight: 600;
+      font-size: 1.02rem;
+      margin-bottom: 12px;
+      color: #111827;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .option-btn {
+      text-align: left;
+      background: #f9fafb;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+      opacity: 0.92;
+    }
+
+    .option-btn.selected-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+      font-weight: 600;
+    }
+
+    .option-btn.selected-wrong {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+      font-weight: 600;
+    }
+
+    .option-btn.reveal-correct {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+      font-weight: 600;
+    }
+
+    .feedback-box {
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.94rem;
+      display: none;
+    }
+
+    .feedback-box.visible {
+      display: block;
+    }
+
+    .feedback-correct {
+      background: var(--success-bg);
+      border-left: 4px solid var(--success-border);
+      color: var(--success-text);
+    }
+
+    .feedback-wrong {
+      background: var(--error-bg);
+      border-left: 4px solid var(--error-border);
+      color: var(--error-text);
+    }
+
+    .feedback-line {
+      margin-bottom: 6px;
+    }
+
+    .feedback-line:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Essay / Open-Ended Questions */
+    .essay-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-essay {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-essay:hover {
+      background: #1e40af;
+    }
+
+    .btn-essay-ar {
+      background: var(--accent-ar);
+      color: #fff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-essay-ar:hover {
+      background: #115e59;
+    }
+
+    .essay-answer-box {
+      margin-top: 12px;
+      padding: 15px 18px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      display: none;
+      font-size: 0.95rem;
+      color: #0f172a;
+    }
+
+    .essay-answer-box.visible {
+      display: block;
+    }
+
+    .essay-answer-box.arabic-box {
+      direction: rtl;
+      text-align: right;
+      background: var(--accent-ar-bg);
+      border-color: #99f6e4;
+      color: #134e4a;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    .badge-label {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .badge-en {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge-ar {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Interactive Lab Safety &amp; Analytical Chemistry Quiz</h1>
+    <p>Select an answer for instant feedback &amp; explanations, or toggle essay model answers in English and Arabic.</p>
+  </header>
+
+  <div class="container">
+    <div class="score-bar">
+      <div class="score-stats">
+        <span class="stat-pill" id="stat-answered">Answered: 0 / 0</span>
+        <span class="stat-pill stat-correct" id="stat-correct">Correct: 0</span>
+        <span class="stat-pill stat-wrong" id="stat-wrong">Incorrect: 0</span>
+      </div>
+      <button class="btn-reset" onclick="resetAll()">Reset Quiz</button>
+    </div>
+
+    <div id="quiz-root"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        section: "Part 1: Multiple Choice Questions (MCQ)",
+        type: "mcq",
+        questions: [
+          {
+            id: "mcq-1",
+            text: "1. If a mercury thermometer breaks, the best way to clean the spill is to:",
+            options: [
+              { key: "a", label: "a) Use a vacuum cleaner" },
+              { key: "b", label: "b) Wipe it with a paper towel" },
+              { key: "c", label: "c) Use a mercury sponge or specialized product" },
+              { key: "d", label: "d) Neutralize it with sodium bicarbonate" }
+            ],
+            correct: "c",
+            whyCorrect: "Mercury spills should be collected using a mercury sponge, amalgamating powder, or specialized mercury spill kit that binds the droplets without dispersing toxic vapor.",
+            whyWrong: {
+              a: "A standard vacuum cleaner heats up and aerosolizes/vaporizes metallic mercury, spreading toxic mercury vapor throughout the room.",
+              b: "Wiping with a paper towel breaks mercury into smaller droplets and leaves toxic residue behind without safely containing the vapor.",
+              d: "Sodium bicarbonate is a mild base used for acid spills, not for collecting or neutralizing elemental mercury."
+            }
+          },
+          {
+            id: "mcq-2",
+            text: "2. A colleague accidentally splashes a small amount of hydrochloric acid on their lab coat. What should you do first?",
+            options: [
+              { key: "a", label: "a) Neutralize it with sodium bicarbonate" },
+              { key: "b", label: "b) Use a fire extinguisher" },
+              { key: "c", label: "c) Help them remove the coat and rinse the area underneath with water" },
+              { key: "d", label: "d) Wait for the supervisor before taking any action" }
+            ],
+            correct: "c",
+            whyCorrect: "Immediate removal of contaminated clothing and flushing the skin underneath with plenty of running water is the fastest way to stop chemical damage and reduce exposure.",
+            whyWrong: {
+              a: "Applying a neutralizing chemical directly on skin/clothing can cause an exothermic reaction (releasing heat) and delay water flushing.",
+              b: "A fire extinguisher is for fires, not chemical splashes on clothing or skin.",
+              d: "Waiting wastes critical seconds when immediate rinsing is needed to prevent or minimize tissue injury."
+            }
+          },
+          {
+            id: "mcq-3",
+            text: "3. What does the word \"WARNING\" indicate on an SDS?",
+            options: [
+              { key: "a", label: "a) Immediate danger requiring evacuation" },
+              { key: "b", label: "b) A less severe hazard level" },
+              { key: "c", label: "c) A flammable material" },
+              { key: "d", label: "d) A need for special storage conditions" }
+            ],
+            correct: "b",
+            whyCorrect: "In GHS / SDS signal words, \"Warning\" indicates a less severe hazard category than \"Danger\" (which is used for more severe hazards).",
+            whyWrong: {
+              a: "\"Warning\" does not specifically mean immediate building evacuation; it denotes the lower-severity GHS signal word.",
+              c: "Flammability is a hazard type, whereas \"Warning\" is a general severity signal word that can apply to various hazard classes.",
+              d: "Storage requirements are covered in specific SDS sections, not defined by the signal word \"Warning\" alone."
+            }
+          },
+          {
+            id: "mcq-4",
+            text: "4. Which of the following statements about hoods is correct?",
+            options: [
+              { key: "a", label: "a. Always leave hoods fully open for better access." },
+              { key: "b", label: "b. Close unused hoods to conserve energy." },
+              { key: "c", label: "c. Use hoods as extra storage space for lab equipment." },
+              { key: "d", label: "d. Turn off all hoods completely at night." }
+            ],
+            correct: "b",
+            whyCorrect: "Lowering/closing the sash on fume hoods when not actively working saves energy and maintains proper airflow containment.",
+            whyWrong: {
+              a: "Leaving the sash fully open reduces face velocity, weakens containment, and wastes conditioned air/energy.",
+              c: "Storing bottles or equipment inside a hood blocks airflow, creates clutter, and compromises safety.",
+              d: "Turning off hoods completely can allow residual vapors to accumulate or disrupt facility ventilation balance."
+            }
+          },
+          {
+            id: "mcq-5",
+            text: "5. Why is it important to wear specialized goggles when working with lasers?",
+            options: [
+              { key: "a", label: "a) To protect from laser heat" },
+              { key: "b", label: "b) To protect against scattered and reflected laser light" },
+              { key: "c", label: "c) To see laser beams more clearly" },
+              { key: "d", label: "d) To reduce eye strain" }
+            ],
+            correct: "b",
+            whyCorrect: "Laser safety eyewear is rated for specific wavelengths and optical densities to shield the eyes from hazardous specular reflections and scattered laser radiation.",
+            whyWrong: {
+              a: "The primary ocular hazard of lasers is concentrated/coherent optical radiation causing retinal or corneal damage, not general ambient heat.",
+              c: "Laser goggles filter specific wavelengths rather than making the beam brighter or clearer to see.",
+              d: "Preventing eye strain is not the purpose of wavelength-specific laser protective eyewear."
+            }
+          },
+          {
+            id: "mcq-6",
+            text: "6. What is the difference between a population and a sample?",
+            options: [
+              { key: "a", label: "a) A sample is larger than a population" },
+              { key: "b", label: "b) A population refers to the entire group, while a sample is a smaller portion" },
+              { key: "c", label: "c) A population is heterogeneous, while a sample is always homogeneous" },
+              { key: "d", label: "d) A sample always contains all analytes present in the population" }
+            ],
+            correct: "b",
+            whyCorrect: "The population (or lot/target material) is the entire body of material or items of interest, whereas a sample is a representative subset selected from it.",
+            whyWrong: {
+              a: "By definition, a sample is a subset/portion of the population, so it cannot be larger than the entire population.",
+              c: "A sample is not automatically homogeneous unless properly processed, and a population is not always heterogeneous.",
+              d: "A small sample may miss trace or heterogeneously distributed components present somewhere in the full population."
+            }
+          },
+          {
+            id: "mcq-7",
+            text: "7. What is a bulk sample?",
+            options: [
+              { key: "a", label: "a) The smallest unit used in analysis" },
+              { key: "b", label: "b) The large sample taken from the lot for further processing" },
+              { key: "c", label: "c) The portion reduced for laboratory analysis" },
+              { key: "d", label: "d) A discarded part of the population" }
+            ],
+            correct: "b",
+            whyCorrect: "A bulk sample (or gross sample) is the larger quantity collected from the lot/population that is subsequently mixed and reduced for laboratory analysis.",
+            whyWrong: {
+              a: "The portion taken for a single measurement/test is the test portion or aliquot, not the bulk sample.",
+              c: "The reduced portion sent to the lab after sampling reduction is the laboratory sample.",
+              d: "A bulk sample is collected intentionally for analysis/reduction, not discarded."
+            }
+          },
+          {
+            id: "mcq-8",
+            text: "8. Which of the following is NOT permitted in the laboratory?",
+            options: [
+              { key: "a", label: "a. Wearing a lab coat" },
+              { key: "b", label: "b. Listening to music with headphones" },
+              { key: "c", label: "c. Wearing safety goggles" },
+              { key: "d", label: "d. Tying up long hair" }
+            ],
+            correct: "b",
+            whyCorrect: "Wearing headphones/earbuds is not permitted in labs because it impairs situational awareness of alarms, spills, or instructions and can become a hazard.",
+            whyWrong: {
+              a: "Wearing a lab coat is required/permitted protection against splashes and spills.",
+              c: "Wearing safety goggles is essential eye protection in the laboratory.",
+              d: "Tying back long hair is good lab safety practice to prevent entanglement or contact with flames/chemicals."
+            }
+          },
+          {
+            id: "mcq-9",
+            text: "9. How should you treat chemical burns on the skin?",
+            options: [
+              { key: "a", label: "a) Apply oil to soothe the burn" },
+              { key: "b", label: "b) Rinse with water for 10 minutes" },
+              { key: "c", label: "c) Use ice directly on the burn" },
+              { key: "d", label: "d) Bandage immediately without cleaning" }
+            ],
+            correct: "b",
+            whyCorrect: "Flushing chemical burns thoroughly with continuous water (typically around 10–20 minutes depending on protocol) dilutes and removes the chemical agent.",
+            whyWrong: {
+              a: "Oils or ointments can trap heat or react with certain chemicals and should not be applied initially.",
+              c: "Applying ice directly causes cold/frostbite injury and restricts blood flow to already damaged tissue.",
+              d: "Bandaging without rinsing traps the chemical against the skin and prolongs injury."
+            }
+          },
+          {
+            id: "mcq-10",
+            text: "10. What information does an SDS include about a chemical?",
+            options: [
+              { key: "a", label: "a) Manufacturer's contact details and handling instructions" },
+              { key: "b", label: "b) Expiration date of the chemical" },
+              { key: "c", label: "c) Purchase date and storage location" },
+              { key: "d", label: "d) Pricing and supplier invoice details" }
+            ],
+            correct: "a",
+            whyCorrect: "A Safety Data Sheet (SDS) provides supplier/manufacturer identification along with hazard, safe handling, storage, first-aid, and disposal information.",
+            whyWrong: {
+              b: "Lot-specific expiration dates appear on the product label/certificate, not as a general SDS item.",
+              c: "Your lab's specific purchase date or shelf location is part of inventory records, not the standard SDS.",
+              d: "Commercial pricing and billing details are not included in a Safety Data Sheet."
+            }
+          },
+          {
+            id: "mcq-11",
+            text: "11. What should NOT be used while operating an oven or muffle furnace?",
+            options: [
+              { key: "a", label: "a) Latex gloves" },
+              { key: "b", label: "b) Tongs" },
+              { key: "c", label: "c) Wooden handles" },
+              { key: "d", label: "d) Heat-resistant gloves" }
+            ],
+            correct: "a",
+            whyCorrect: "Thin latex gloves offer poor thermal protection and can melt or degrade around hot ovens and furnaces.",
+            whyWrong: {
+              b: "Long metal tongs are standard tools for safely placing and removing crucibles or hot items.",
+              c: "Wooden handles are often used on specialized tools because wood has low thermal conductivity (though direct exposure to extreme furnace heat is avoided).",
+              d: "Proper heat-resistant thermal gloves are designed to protect hands from high temperatures."
+            }
+          },
+          {
+            id: "mcq-12",
+            text: "12. Which of the following is NOT permitted in the laboratory?",
+            options: [
+              { key: "a", label: "b) Wearing a lab coat" },
+              { key: "b", label: "c) Listening to music with headphones" },
+              { key: "c", label: "d) Wearing safety goggles" }
+            ],
+            correct: "b",
+            whyCorrect: "Listening to music with headphones is prohibited in laboratories because it distracts attention and blocks auditory warnings.",
+            whyWrong: {
+              a: "Wearing a lab coat is standard protective attire in the lab.",
+              c: "Wearing safety goggles is mandatory eye protection during lab work."
+            }
+          },
+          {
+            id: "mcq-13",
+            text: "13. If a mercury thermometer breaks, the best way to clean the spill is to:",
+            options: [
+              { key: "a", label: "a) Use a vacuum cleaner" },
+              { key: "b", label: "b) Wipe it with a paper towel" },
+              { key: "c", label: "c) Use a mercury sponge or specialized product" }
+            ],
+            correct: "c",
+            whyCorrect: "A mercury sponge or specialized mercury spill collector safely captures mercury droplets without creating airborne vapor.",
+            whyWrong: {
+              a: "Vacuum cleaners vaporize and spread toxic mercury throughout the lab.",
+              b: "Paper towels do not safely contain mercury and tend to break droplets into smaller beads."
+            }
+          },
+          {
+            id: "mcq-14",
+            text: "14. Which of the following is NOT a proper disposal method for chemical waste?",
+            options: [
+              { key: "a", label: "a) Follow disposal guidelines provided by the instructor" },
+              { key: "b", label: "b) Dispose of chemicals in the sink drains" },
+              { key: "c", label: "c) Soak up chemicals in paper towels and discard" }
+            ],
+            correct: "b",
+            whyCorrect: "Pouring chemicals down sink drains is generally improper/prohibited as it causes environmental pollution, pipe corrosion, or dangerous reactions in plumbing.",
+            whyWrong: {
+              a: "Following instructor and institutional waste rules is the proper way to handle chemical waste.",
+              c: "In the context of minor allowed cleanup per lab instructions, absorbing permitted residues is contrasted here with indiscriminate sink disposal (though hazardous waste must follow designated containers)."
+            }
+          },
+          {
+            id: "mcq-15",
+            text: "15. What does the word \"Danger\" indicate on an SDS?",
+            options: [
+              { key: "a", label: "a) Immediate danger requiring evacuation" },
+              { key: "b", label: "b) A more significant threat" },
+              { key: "c", label: "c) A flammable material" }
+            ],
+            correct: "b",
+            whyCorrect: "\"Danger\" is the GHS signal word used for the more severe hazard categories compared to \"Warning.\"",
+            whyWrong: {
+              a: "\"Danger\" on an SDS denotes higher hazard severity in GHS classification rather than an automatic evacuation signal.",
+              c: "Flammability is one hazard class among many; \"Danger\" indicates severity level rather than a single chemical property."
+            }
+          },
+          {
+            id: "mcq-16",
+            text: "16. Which substance is recommended for neutralizing base spills?",
+            options: [
+              { key: "a", label: "a) Hydrochloric acid" },
+              { key: "b", label: "b) Sodium bicarbonate" },
+              { key: "c", label: "c) Boric acid" }
+            ],
+            correct: "c",
+            whyCorrect: "Weak/mild acids such as boric acid (or citric acid) are recommended for neutralizing base spills safely without violent heat generation.",
+            whyWrong: {
+              a: "Hydrochloric acid is a strong acid and can react vigorously/exothermically with concentrated bases.",
+              b: "Sodium bicarbonate is basic/weakly alkaline, not an acid used to neutralize a base spill."
+            }
+          },
+          {
+            id: "mcq-17",
+            text: "17. ______ is the process or technique of selecting a suitable sample for the purpose of determining parameters or characteristics of the whole population.",
+            options: [
+              { key: "a", label: "a) Sampling" },
+              { key: "b", label: "b) Filtration" },
+              { key: "c", label: "c) Precipitation" }
+            ],
+            correct: "a",
+            whyCorrect: "Sampling is the process of obtaining a representative portion (sample) from a larger population or lot to estimate its properties.",
+            whyWrong: {
+              b: "Filtration separates solids from liquids/fluids using a filter medium rather than defining population sampling.",
+              c: "Precipitation is the formation of an insoluble solid phase from a solution."
+            }
+          },
+          {
+            id: "mcq-18",
+            text: "18. What is the difference between a population and a sample?",
+            options: [
+              { key: "a", label: "a) A sample is larger than a population" },
+              { key: "b", label: "b) A population refers to the entire group, while a sample is a smaller portion" },
+              { key: "c", label: "c) A population is heterogeneous, while a sample is always homogeneous" }
+            ],
+            correct: "b",
+            whyCorrect: "The population encompasses the complete set/material under study, whereas a sample is a smaller portion taken from it.",
+            whyWrong: {
+              a: "A sample is a subset of the population, so it is smaller than (or at most equal to) the population.",
+              c: "A sample is not guaranteed to be homogeneous unless homogenized, nor is a population always heterogeneous."
+            }
+          },
+          {
+            id: "mcq-19",
+            text: "19. Why are plastic bottles preferred for collecting samples for the analysis of trace metals?",
+            options: [
+              { key: "a", label: "a) They are easier to sterilize" },
+              { key: "b", label: "b) They do not absorb metal ions" },
+              { key: "c", label: "c) They are less expensive" }
+            ],
+            correct: "b",
+            whyCorrect: "Clean plastics (like polyethylene or polypropylene) have minimal surface adsorption/ion-exchange sites for trace metal ions compared to glass surfaces.",
+            whyWrong: {
+              a: "Sterilization is not the main reason for trace-metal analysis; glass also withstands heat sterilization.",
+              c: "Cost is secondary to preventing trace-level analyte loss from adsorption onto container walls."
+            }
+          },
+          {
+            id: "mcq-20",
+            text: "20. What is the technique called where an interferent is bound in a strong, soluble complex to prevent it from interfering in the analyte's determination?",
+            options: [
+              { key: "a", label: "a) Precipitation" },
+              { key: "b", label: "b) Masking" },
+              { key: "c", label: "c) Extraction" }
+            ],
+            correct: "b",
+            whyCorrect: "Masking uses a masking agent to form a stable, water-soluble complex with an interfering species so it does not react or interfere during analysis.",
+            whyWrong: {
+              a: "Precipitation removes a species as a solid precipitate rather than keeping it in a soluble complex.",
+              c: "Extraction transfers a species from one phase (e.g., aqueous) into another immiscible phase (e.g., organic)."
+            }
+          },
+          {
+            id: "mcq-21",
+            text: "21. ______ changes the sample from a gaseous state to a liquid state to prevent samples from reacting with the stainless-steel canister.",
+            options: [
+              { key: "a", label: "a) Centrifugation" },
+              { key: "b", label: "b) Cryogenic cooling" },
+              { key: "c", label: "c) Precipitation" }
+            ],
+            correct: "b",
+            whyCorrect: "Cryogenic cooling lowers temperature sufficiently to condense/trap gas-phase analytes into a liquid/condensed state for collection or handling.",
+            whyWrong: {
+              a: "Centrifugation uses centrifugal force to separate particles by density/mass, not gas-to-liquid condensation.",
+              c: "Precipitation forms a solid from solution rather than condensing a gas into a liquid."
+            }
+          },
+          {
+            id: "mcq-22",
+            text: "22. What must be avoided or minimized when collecting samples with very low or slightly elevated natural levels?",
+            options: [
+              { key: "a", label: "a) Contamination of samples" },
+              { key: "b", label: "b) Using plastic containers" },
+              { key: "c", label: "c) Adding chemical preservatives" }
+            ],
+            correct: "a",
+            whyCorrect: "When analyte concentrations are very low (trace/ultratrace), even tiny contamination from tools, air, or hands can severely bias results.",
+            whyWrong: {
+              b: "Appropriate plastic containers are often recommended rather than avoided for trace analysis.",
+              c: "Adding suitable preservatives is sometimes required to stabilize analytes, whereas contamination must always be minimized."
+            }
+          },
+          {
+            id: "mcq-23",
+            text: "23. A ______ is a comprehensive protocol that specifies the specific measures to be made.",
+            options: [
+              { key: "a", label: "a) preconcentration" },
+              { key: "b", label: "b) sampling plan" },
+              { key: "c", label: "c) liquid-liquid extraction" }
+            ],
+            correct: "b",
+            whyCorrect: "A sampling plan defines the structured procedures, locations, number of samples, tools, preservation, and quality control measures for sampling.",
+            whyWrong: {
+              a: "Preconcentration is an analytical step that increases analyte concentration prior to measurement.",
+              c: "Liquid-liquid extraction is a separation technique between two immiscible liquid phases."
+            }
+          },
+          {
+            id: "mcq-24",
+            text: "24. Sediments from the bottom of rivers can be collected with a",
+            options: [
+              { key: "a", label: "a) bottom grab sampler" },
+              { key: "b", label: "b) sample thief" },
+              { key: "c", label: "c) plastic bottle" }
+            ],
+            correct: "a",
+            whyCorrect: "A bottom grab sampler (such as an Ekman or Ponar grab) is specifically designed to scoop/grab sediment from river or lake beds.",
+            whyWrong: {
+              b: "A sample thief (trier/probe) is typically used for powders, grains, or bagged/bulk solids rather than submerged river bottom sediments.",
+              c: "A simple plastic bottle cannot effectively scoop consolidated bottom sediment from depth."
+            }
+          },
+          {
+            id: "mcq-25",
+            text: "25. The ______ does not produce a very efficient separation when the boiling points of an analyte and interferent differ by less than 150°C.",
+            options: [
+              { key: "a", label: "a) simple distillation" },
+              { key: "b", label: "b) fractional distillation" },
+              { key: "c", label: "c) None of them" }
+            ],
+            correct: "a",
+            whyCorrect: "Simple distillation relies on a single vaporization-condensation step and is inefficient when boiling points are close (often cited as requiring a large difference, e.g., >100–150°C).",
+            whyWrong: {
+              b: "Fractional distillation uses a fractionating column with multiple vapor-liquid equilibration stages, making it much more effective for closer boiling points.",
+              c: "Simple distillation specifically has this limitation compared to fractional distillation."
+            }
+          },
+          {
+            id: "mcq-26",
+            text: "26. If the analyte and the interferent differ in mass or density, then a separation using ______",
+            options: [
+              { key: "a", label: "a) centrifugation" },
+              { key: "b", label: "b) filtration" },
+              { key: "c", label: "c) dialysis" }
+            ],
+            correct: "a",
+            whyCorrect: "Centrifugation accelerates settling/sedimentation based on differences in density, mass, and particle size under centrifugal force.",
+            whyWrong: {
+              b: "Filtration primarily separates based on particle size relative to filter pore size rather than density/mass alone.",
+              c: "Dialysis separates molecules based on diffusion rates through a semipermeable membrane (molecular size/weight), not centrifugal mass/density."
+            }
+          },
+          {
+            id: "mcq-27",
+            text: "27. A better tool for collecting soil samples near the surface is a",
+            options: [
+              { key: "a", label: "a) soil punch" },
+              { key: "b", label: "b) riffle" },
+              { key: "c", label: "c) corer" }
+            ],
+            correct: "a",
+            whyCorrect: "A soil punch / scoop / shallow sampler is well suited for collecting surface or near-surface soil increments cleanly.",
+            whyWrong: {
+              b: "A riffle splitter divides dry granular/particulate samples in the lab; it does not collect soil from the ground.",
+              c: "A corer is typically used to extract vertical depth profiles/cores rather than simple shallow surface grabs."
+            }
+          },
+          {
+            id: "mcq-28",
+            text: "28. When using a solid sorbent, gaseous compounds are released for analysis by ----.",
+            options: [
+              { key: "a", label: "a) thermal desorption" },
+              { key: "b", label: "b) extracting with a suitable solvent" },
+              { key: "c", label: "c) both of them" }
+            ],
+            correct: "c",
+            whyCorrect: "Analytes trapped on a solid sorbent can be desorbed either by heating (thermal desorption) or by washing/eluting with a liquid solvent (solvent extraction).",
+            whyWrong: {
+              a: "Thermal desorption is one common method, but solvent extraction is also widely used depending on the sorbent and analyte.",
+              b: "Solvent extraction is valid, but thermal desorption is equally a standard release method for solid sorbents."
+            }
+          },
+          {
+            id: "mcq-29",
+            text: "29. Gross sample is several small portions of the sample, which is reduced to provide a",
+            options: [
+              { key: "a", label: "A. laboratory sample" },
+              { key: "b", label: "B. bulk sample" },
+              { key: "c", label: "C. lot" }
+            ],
+            correct: "a",
+            whyCorrect: "A gross sample (composed of increments/portions) is mixed and reduced in size to yield a laboratory sample suitable for transport and analysis.",
+            whyWrong: {
+              b: "A bulk sample is the large collected sample prior to reduction (or synonymous with gross sample), not the reduced output.",
+              c: "The lot is the entire batch/population being sampled."
+            }
+          },
+          {
+            id: "mcq-30",
+            text: "30) -------- involves dividing the population into subgroups, but each subgroup should have similar characteristics to the whole sample.",
+            options: [
+              { key: "a", label: "A. Simple sampling" },
+              { key: "b", label: "B. Cluster sampling" },
+              { key: "c", label: "C. Stratified sampling" }
+            ],
+            correct: "b",
+            whyCorrect: "In cluster sampling, the population is divided into clusters (subgroups) that ideally mirror the overall population, and whole clusters are selected.",
+            whyWrong: {
+              a: "Simple random sampling selects individuals directly at random from the whole population without grouping into clusters/strata.",
+              c: "Stratified sampling divides the population into homogeneous strata (layers) and samples from each stratum."
+            }
+          },
+          {
+            id: "mcq-31",
+            text: "31) ______ is a set of grab samples that we combine into a single sample before analysis.",
+            options: [
+              { key: "a", label: "A. Composite sample" },
+              { key: "b", label: "B. Gross sample" },
+              { key: "c", label: "C. In situ sample" }
+            ],
+            correct: "a",
+            whyCorrect: "A composite sample is formed by combining multiple grab samples (taken over time or space) into one mixed sample to find an average concentration.",
+            whyWrong: {
+              b: "A gross sample is the total collection of increments from a lot before reduction into a lab sample.",
+              c: "An in situ sample/measurement is taken directly in place at the original location without removing it elsewhere."
+            }
+          },
+          {
+            id: "mcq-32",
+            text: "32) ______ can be defined as the process or technique of selecting a suitable sample for the purpose of determining parameters or characteristics of the whole population.",
+            options: [
+              { key: "a", label: "A. Distillation" },
+              { key: "b", label: "b. Sampling" },
+              { key: "c", label: "c. Filtration" }
+            ],
+            correct: "b",
+            whyCorrect: "Sampling is the selection of a representative portion to determine characteristics of the entire population.",
+            whyWrong: {
+              a: "Distillation separates liquid components based on differences in volatility/boiling points.",
+              c: "Filtration separates suspended solids from a fluid medium."
+            }
+          },
+          {
+            id: "mcq-s4-1",
+            text: "33 (Page 4 #1). Which action is recommended to maintain a clean and safe lab environment?",
+            options: [
+              { key: "a", label: "a) Avoid carelessly disposing of the remaining chemical by pouring it down the sink" },
+              { key: "b", label: "b) Eating away from chemicals but inside the lab" },
+              { key: "c", label: "c) Wearing sandals for comfort" }
+            ],
+            correct: "a",
+            whyCorrect: "Not pouring leftover chemicals down the sink prevents hazardous waste accumulation, environmental harm, and safety incidents.",
+            whyWrong: {
+              b: "Eating or drinking is strictly prohibited inside laboratories even away from chemicals.",
+              c: "Sandals or open-toed shoes expose feet to spills and broken glass and are unsafe in labs."
+            }
+          },
+          {
+            id: "mcq-s4-2",
+            text: "34 (Page 4 #2). Which of the following is NOT allowed in the laboratory?",
+            options: [
+              { key: "a", label: "a) Wearing a lab coat" },
+              { key: "b", label: "b) Wearing sandals" },
+              { key: "c", label: "c) Wearing safety goggles" }
+            ],
+            correct: "b",
+            whyCorrect: "Sandals are not allowed in the laboratory; closed-toe shoes must be worn to protect feet.",
+            whyWrong: {
+              a: "Wearing a lab coat is recommended/required protective clothing.",
+              c: "Wearing safety goggles is essential eye protection."
+            }
+          },
+          {
+            id: "mcq-s4-3",
+            text: "35 (Page 4 #3). What should you do before using new equipment for the first time?",
+            options: [
+              { key: "a", label: "a) Test it without supervision" },
+              { key: "b", label: "b) Assemble it yourself" },
+              { key: "c", label: "c) Read the manual and notify a technician" }
+            ],
+            correct: "c",
+            whyCorrect: "Reading the operating manual and consulting/notifying a technician or instructor ensures safe and proper setup and operation.",
+            whyWrong: {
+              a: "Operating unfamiliar equipment without proper guidance or supervision risks injury and equipment damage.",
+              b: "Self-assembling specialized equipment without instructions/authorization can cause malfunctions or hazards."
+            }
+          },
+          {
+            id: "mcq-s4-4",
+            text: "36 (Page 4 #4). Why is it dangerous to heat sealed containers?",
+            options: [
+              { key: "a", label: "a) They may leak chemicals" },
+              { key: "b", label: "b) Pressure buildup can cause an explosion" },
+              { key: "c", label: "c) They conduct heat poorly" }
+            ],
+            correct: "b",
+            whyCorrect: "Heating a closed/sealed container expands gases and increases vapor pressure, which can rupture or explode violently.",
+            whyWrong: {
+              a: "While leakage can occur, the primary acute hazard of heating sealed vessels is dangerous internal pressure buildup/explosion.",
+              c: "Poor thermal conductivity does not explain why sealed containers burst under heating."
+            }
+          },
+          {
+            id: "mcq-s4-5",
+            text: "37 (Page 4 #5). Why should gas cylinders always be secured with chains?",
+            options: [
+              { key: "a", label: "a) To prevent theft" },
+              { key: "b", label: "b) To avoid exposure to heat" },
+              { key: "c", label: "c) To prevent slipping and damage" }
+            ],
+            correct: "c",
+            whyCorrect: "Securing gas cylinders with chains or straps prevents them from tipping, falling, or rolling, which could damage the valve and turn the cylinder into a projectile.",
+            whyWrong: {
+              a: "Chains/straps are safety restraints to prevent tipping/falling rather than anti-theft locks.",
+              b: "Heat protection involves keeping cylinders away from heat sources/sunlight, not chaining alone."
+            }
+          },
+          {
+            id: "mcq-s4-6",
+            text: "38 (Page 4 #6). Why is it important to wear specialized goggles when working with lasers?",
+            options: [
+              { key: "a", label: "a) To protect against scattered and reflected laser light" },
+              { key: "b", label: "b) To see laser beams more clearly" },
+              { key: "c", label: "c) To protect yourself from laser heat" }
+            ],
+            correct: "a",
+            whyCorrect: "Laser goggles block stray, scattered, and reflected laser light at specific wavelengths to prevent eye injury.",
+            whyWrong: {
+              b: "Laser eyewear does not enhance beam visibility.",
+              c: "Eye protection against optical laser radiation is the core reason, not general heat protection."
+            }
+          },
+          {
+            id: "mcq-s4-7",
+            text: "39 (Page 4 #7). ______ of samples during the collection process is a significant cause of obtaining incorrect results.",
+            options: [
+              { key: "a", label: "a) Cooling" },
+              { key: "b", label: "b) Flaming" },
+              { key: "c", label: "c) Contamination" }
+            ],
+            correct: "c",
+            whyCorrect: "Sample contamination introduces foreign substances or alters analyte levels, leading to inaccurate analytical measurements.",
+            whyWrong: {
+              a: "Controlled cooling often helps preserve sample integrity rather than causing errors.",
+              b: "Flaming is a sterilization technique in microbiology, not a general sampling error cause."
+            }
+          },
+          {
+            id: "mcq-s4-8",
+            text: "40 (Page 4 #8). ______ can be defined as the process or technique of selecting a suitable sample for the purpose of determining parameters or characteristics of the whole population.",
+            options: [
+              { key: "a", label: "a) Sampling" },
+              { key: "b", label: "b) Population" },
+              { key: "c", label: "c) Flaming" }
+            ],
+            correct: "a",
+            whyCorrect: "Sampling is the technique of selecting a representative sample to estimate characteristics of the whole population.",
+            whyWrong: {
+              b: "Population is the entire group/lot being studied, not the selection process.",
+              c: "Flaming is not a sampling definition."
+            }
+          },
+          {
+            id: "mcq-s4-9",
+            text: "41 (Page 4 #9). Which of the following should NOT be used to neutralize a base spill?",
+            options: [
+              { key: "a", label: "a) Boric acid" },
+              { key: "b", label: "b) Vinegar" },
+              { key: "c", label: "c) Sodium bicarbonate" }
+            ],
+            correct: "c",
+            whyCorrect: "Sodium bicarbonate is basic/alkaline rather than acidic, so it does not neutralize a base spill.",
+            whyWrong: {
+              a: "Boric acid is a mild acid that can be used to neutralize base spills.",
+              b: "Vinegar (dilute acetic acid) is acidic and can neutralize mild base spills."
+            }
+          },
+          {
+            id: "mcq-s4-10",
+            text: "42 (Page 4 #10). What does sampling aim to achieve?",
+            options: [
+              { key: "a", label: "a) An accurate price estimate for analysis" },
+              { key: "b", label: "b) The determination of sample size only" },
+              { key: "c", label: "c) A representative and homogeneous sample" }
+            ],
+            correct: "c",
+            whyCorrect: "Sampling aims to obtain a sample that accurately represents the whole population and is sufficiently homogeneous for reliable laboratory analysis.",
+            whyWrong: {
+              a: "Sampling is a scientific/analytical procedure, not a pricing or cost-estimation method.",
+              b: "Determining sample size is only one part of planning, not the sole aim of sampling."
+            }
+          },
+          {
+            id: "mcq-s4-11",
+            text: "43 (Page 4 #11). A colleague accidentally splashes a small amount of nitric acid on their lab coat. What should you do first?",
+            options: [
+              { key: "a", label: "a. Neutralize it with sodium bicarbonate." },
+              { key: "b", label: "b. Use a fire extinguisher." },
+              { key: "c", label: "c. Help them remove the coat and rinse the area underneath with water." },
+              { key: "d", label: "d. Wait for the supervisor before taking any action." }
+            ],
+            correct: "c",
+            whyCorrect: "Removing the acid-contaminated lab coat promptly and flushing the underlying skin with water limits burns and oxidizer contact.",
+            whyWrong: {
+              a: "Direct neutralization on the body/coat is not the first step compared to removing contaminated clothing and rinsing with water.",
+              b: "A fire extinguisher is not for treating chemical splashes on clothing/skin.",
+              d: "Delaying for a supervisor wastes valuable time during an immediate chemical exposure."
+            }
+          },
+          {
+            id: "mcq-s5-12",
+            text: "44 (Page 5 #12). Why should high-voltage adjustments be made with one hand?",
+            options: [
+              { key: "a", label: "a) To avoid damaging the equipment" },
+              { key: "b", label: "b) To prevent electric shock across the body" },
+              { key: "c", label: "c) To minimize physical strain" },
+              { key: "d", label: "d) To improve precision" }
+            ],
+            correct: "b",
+            whyCorrect: "Keeping the other hand away (e.g., in a pocket or behind the back) prevents a current path from passing from one arm across the chest and heart if a shock occurs.",
+            whyWrong: {
+              a: "The one-hand rule is a personal electrical safety practice, not to prevent instrument damage.",
+              c: "Reducing muscle fatigue is not the reason for one-handed operation near high voltage.",
+              d: "Precision is secondary to preventing a dangerous shock path through the torso."
+            }
+          },
+          {
+            id: "mcq-s5-13",
+            text: "45 (Page 5 #13). Which action is recommended to maintain a clean and safe lab environment?",
+            options: [
+              { key: "a", label: "a. Avoid carelessly disposing of the remaining chemical by pouring it down the sink" },
+              { key: "b", label: "b. Eating away from chemicals but inside the lab" },
+              { key: "c", label: "c. Using flammable glassware" },
+              { key: "d", label: "d. Wearing sandals for comfort" }
+            ],
+            correct: "a",
+            whyCorrect: "Avoiding improper disposal of leftover chemicals down the sink keeps the lab and drain system safe and compliant.",
+            whyWrong: {
+              b: "Eating inside the lab is prohibited due to contamination and ingestion risks.",
+              c: "Glassware is not a \"flammable\" item to seek out; borosilicate heat-resistant glassware is used when heating is needed.",
+              d: "Sandals are unsafe in a laboratory setting."
+            }
+          },
+          {
+            id: "mcq-s5-14",
+            text: "46 (Page 5 #14). What is the first step if someone inhales toxic gas?",
+            options: [
+              { key: "a", label: "a) Call emergency services immediately" },
+              { key: "b", label: "b) Ensure personal safety and remove them from the area" },
+              { key: "c", label: "c) Provide them with oxygen" },
+              { key: "d", label: "d) Administer an antiemetic" }
+            ],
+            correct: "b",
+            whyCorrect: "First ensure your own safety so you do not become a victim too, and move the affected person out of the contaminated/toxic atmosphere into fresh air.",
+            whyWrong: {
+              a: "While emergency help is vital, ensuring personal safety and getting out of the toxic air is the immediate first action.",
+              c: "Administering medical oxygen requires proper equipment/training after moving out of the hazard zone.",
+              d: "An antiemetic is a specific anti-nausea medication, not a first step for toxic gas inhalation."
+            }
+          },
+          {
+            id: "mcq-s5-15",
+            text: "47 (Page 5 #15). At what height should the laser beam be maintained in the lab?",
+            options: [
+              { key: "a", label: "a) At eye level" },
+              { key: "b", label: "b) Below chest level" },
+              { key: "c", label: "c) Above head level" },
+              { key: "d", label: "d) Midway between chest and head level" }
+            ],
+            correct: "b",
+            whyCorrect: "Keeping laser beams below eye/head level (such as below chest level when seated/standing per lab safety guidelines) reduces accidental eye exposure.",
+            whyWrong: {
+              a: "Eye-level beams pose the highest risk of direct eye exposure.",
+              c: "Beams near or above head level can still enter standing or seated eye paths depending on posture and reflections.",
+              d: "Midway between chest and head level is close to eye/neck height and unsafe."
+            }
+          },
+          {
+            id: "mcq-s5-16",
+            text: "48 (Page 5 #16). What are some elements of a sampling plan?",
+            options: [
+              { key: "a", label: "a) Procedures for ensuring contamination" },
+              { key: "b", label: "b) How to report results" },
+              { key: "c", label: "c) The sensitivity and selectivity of a detector" },
+              { key: "d", label: "d) Randomized tests only" }
+            ],
+            correct: "b",
+            whyCorrect: "A comprehensive sampling plan outlines protocols from sample collection and handling through documentation and reporting of results.",
+            whyWrong: {
+              a: "A sampling plan aims to prevent/minimize contamination, not ensure it.",
+              c: "Detector sensitivity and selectivity are instrument performance parameters rather than sampling plan elements.",
+              d: "Sampling plans can use random, stratified, systematic, or composite approaches—not randomized tests exclusively."
+            }
+          },
+          {
+            id: "mcq-s7-1-1",
+            text: "49 (Page 7 Set 1 #1). In ______ the sample is heated at a temperature and pressure below the analyte's triple point, allowing it to vaporize without passing through the liquid state.",
+            options: [
+              { key: "a", label: "a) sublimation" },
+              { key: "b", label: "b) distillation" },
+              { key: "c", label: "c) precipitation" }
+            ],
+            correct: "a",
+            whyCorrect: "Sublimation is the direct transition from solid to gas below the triple point without forming a liquid phase.",
+            whyWrong: {
+              b: "Distillation involves boiling a liquid into vapor and condensing it back into a liquid.",
+              c: "Precipitation produces a solid from a liquid solution."
+            }
+          },
+          {
+            id: "mcq-s7-1-2",
+            text: "50 (Page 7 Set 1 #2). In filtration, the solution passing through the filter is called the",
+            options: [
+              { key: "a", label: "a) filtrate" },
+              { key: "b", label: "b) retentate" },
+              { key: "c", label: "c) none of them" }
+            ],
+            correct: "a",
+            whyCorrect: "The liquid/solution that passes through the filter medium is called the filtrate.",
+            whyWrong: {
+              b: "The retentate (or residue) is the material retained on the filter rather than passing through.",
+              c: "\"Filtrate\" is the exact standard term."
+            }
+          },
+          {
+            id: "mcq-s7-1-3",
+            text: "51 (Page 7 Set 1 #3). In recrystallization, a solvent is chosen in which the analyte's solubility is significant when the solvent is hot, and minimal when the solvent is cold.",
+            options: [
+              { key: "a", label: "a) True" },
+              { key: "b", label: "b) False" }
+            ],
+            correct: "a",
+            whyCorrect: "True: dissolving the impure solid in a hot solvent and cooling it causes pure crystals of the analyte to precipitate as solubility drops at lower temperature.",
+            whyWrong: {
+              b: "False is incorrect because high solubility in hot solvent and low solubility in cold solvent is the classic requirement for recrystallization."
+            }
+          },
+          {
+            id: "mcq-s7-2-1",
+            text: "52 (Page 7 Set 2 #1). If the analyte and the interferent differ in ______ then a separation using centrifugation.",
+            options: [
+              { key: "a", label: "a) size" },
+              { key: "b", label: "b) mass" },
+              { key: "c", label: "c) boiling point" }
+            ],
+            correct: "b",
+            whyCorrect: "Centrifugation separates components based on differences in mass/density and sedimentation behavior under centrifugal force.",
+            whyWrong: {
+              a: "Size exclusion/filtration is more directly based on particle dimensions, whereas centrifugation centers on mass/density sedimentation.",
+              c: "Boiling point differences are used for distillation, not centrifugation."
+            }
+          },
+          {
+            id: "mcq-s7-2-2",
+            text: "53 (Page 7 Set 2 #2). What is the technique called where an interferent is bound in a strong, soluble complex to prevent it from interfering in the analyte's determination?",
+            options: [
+              { key: "a", label: "a) Precipitation" },
+              { key: "b", label: "b) Extraction" },
+              { key: "c", label: "c) Masking" }
+            ],
+            correct: "c",
+            whyCorrect: "Masking binds an interferent into a stable, soluble complex so it cannot interfere with the measurement of the analyte.",
+            whyWrong: {
+              a: "Precipitation forms an insoluble solid rather than a soluble complex.",
+              b: "Extraction partitions species between immiscible phases."
+            }
+          },
+          {
+            id: "mcq-s7-2-3",
+            text: "54 (Page 7 Set 2 #3). We can separate SiO₂ from a sample by reacting it with HF to form SiF₄ (volatile fluoride).",
+            options: [
+              { key: "a", label: "a) True" },
+              { key: "b", label: "b) False" }
+            ],
+            correct: "a",
+            whyCorrect: "True: hydrofluoric acid (HF) reacts with silica (SiO₂) to form volatile silicon tetrafluoride (SiF₄), allowing volatilization/removal of silica.",
+            whyWrong: {
+              b: "False is incorrect because reacting SiO₂ with HF to form volatile SiF₄ is a well-known method for removing silica."
+            }
+          },
+          {
+            id: "mcq-s7-3-1",
+            text: "55 (Page 7 Set 3 #1). If the analyte and the interferent differ in the boiling point, then a separation using ______ can be used.",
+            options: [
+              { key: "a", label: "a) centrifugation" },
+              { key: "b", label: "b) distillation" },
+              { key: "c", label: "c) precipitation" }
+            ],
+            correct: "b",
+            whyCorrect: "Distillation separates components based on differences in volatility and boiling points.",
+            whyWrong: {
+              a: "Centrifugation depends on density/mass sedimentation, not boiling point.",
+              c: "Precipitation depends on solubility product/insolubility, not boiling point."
+            }
+          },
+          {
+            id: "mcq-s7-3-2",
+            text: "56 (Page 7 Set 3 #2). The pH of an NH₃/NH₄Cl buffer (pKa = 9.26) is sufficient to precipitate most metals as hydroxide, except,",
+            options: [
+              { key: "a", label: "a) alkaline earths" },
+              { key: "b", label: "b) alkali metals" },
+              { key: "c", label: "c) both of them" }
+            ],
+            correct: "c",
+            whyCorrect: "Neither alkali metals (Group 1) nor alkaline earth metals (Group 2) readily precipitate as insoluble hydroxides in an ammoniacal (NH₃/NH₄Cl) buffer around pH ~9–10 because their hydroxides are relatively soluble at that pH.",
+            whyWrong: {
+              a: "Alkaline earth hydroxides do not precipitate completely under standard NH₃/NH₄Cl buffer conditions, and alkali metals also remain soluble.",
+              b: "Alkali metal hydroxides are soluble, and alkaline earths are likewise not precipitated under this buffer."
+            }
+          },
+          {
+            id: "mcq-s7-3-3",
+            text: "57 (Page 7 Set 3 #3). Precipitation is the technique called where an interferent is bound in a strong, soluble complex to prevent it from interfering in the analyte's determination.",
+            options: [
+              { key: "a", label: "a) True" },
+              { key: "b", label: "b) False" }
+            ],
+            correct: "b",
+            whyCorrect: "False: binding an interferent into a strong, soluble complex is called masking, not precipitation.",
+            whyWrong: {
+              a: "True is incorrect because precipitation produces a solid precipitate, whereas masking keeps the complexed interferent in solution."
+            }
+          }
+        ]
+      },
+      {
+        section: "Part 2: True or False Questions",
+        type: "mcq",
+        questions: [
+          {
+            id: "tf-1",
+            text: "TF 1. In the laboratory, it is obligatory to wear a lab coat that is closed in the front.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: a buttoned/closed lab coat protects clothing and skin underneath from spills and splashes much better than an open coat.",
+            whyWrong: {
+              false: "False is incorrect because keeping a lab coat closed/buttoned provides proper barrier protection to the torso and clothes."
+            }
+          },
+          {
+            id: "tf-2",
+            text: "TF 2. In the case of eye injuries by corrosives substances, keep the eyelid in an open position with the fingers.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: holding the eyelids open gently while flushing with water at an eyewash station ensures water reaches the entire ocular surface and under the lids.",
+            whyWrong: {
+              false: "False is incorrect because if eyelids are squeezed shut, corrosive chemicals can remain trapped against the cornea and conjunctiva."
+            }
+          },
+          {
+            id: "tf-3",
+            text: "TF 3. You should treat chemical burns on the skin by applying oil to calm the burn.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "false",
+            whyCorrect: "False: chemical burns should be flushed thoroughly with running water, not treated with oil.",
+            whyWrong: {
+              true: "True is incorrect because applying oil does not wash away the chemical and can trap heat or worsen irritation."
+            }
+          },
+          {
+            id: "tf-4",
+            text: "TF 4. Always leave hoods fully open for better access.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "false",
+            whyCorrect: "False: hoods should be kept closed when unused and operated at safe sash heights rather than left fully open.",
+            whyWrong: {
+              true: "True is incorrect because leaving sashes fully open lowers face velocity, reduces fume containment, and wastes energy."
+            }
+          },
+          {
+            id: "tf-5",
+            text: "TF 5. Sampling errors might occur due to adsorption of the analytes on the surface of the collection and storage tools.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: if analytes adsorb onto container or tool walls, the measured concentration in the solution/sample can be artificially low.",
+            whyWrong: {
+              false: "False is incorrect because wall adsorption is a well-known source of systematic error, especially at trace concentrations."
+            }
+          },
+          {
+            id: "tf-6",
+            text: "TF 6. Sediments from the bottom of oceans can be collected with a bottom grab sampler.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: grab samplers are designed to retrieve bottom sediment samples from aquatic beds.",
+            whyWrong: {
+              false: "False is incorrect because bottom grab samplers are used for collecting bottom sediments."
+            }
+          },
+          {
+            id: "tf-7",
+            text: "TF 7. In recrystallization, a solvent is chosen in which the analyte's solubility is significant when the solvent is hot, and minimal when the solvent is cold.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: this temperature-dependent solubility profile allows dissolution when hot and crystal recovery when cooled.",
+            whyWrong: {
+              false: "False is incorrect because high solubility in hot solvent and low solubility in cold solvent is ideal for recrystallization."
+            }
+          },
+          {
+            id: "tf-8",
+            text: "TF 8. If the analyte and the interferent differ in their boiling points, then a separation using centrifugation may be possible.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "false",
+            whyCorrect: "False: boiling point differences are exploited by distillation, whereas centrifugation relies on mass/density differences.",
+            whyWrong: {
+              true: "True is incorrect because centrifugation separates based on sedimentation/density/mass rather than boiling point."
+            }
+          },
+          {
+            id: "tf-9",
+            text: "TF 9. Extraction efficiency is determined by the equilibrium constant for the solute's partitioning between the phases.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: the distribution/partition ratio (related to the partitioning equilibrium constant) and phase volume ratio govern extraction efficiency.",
+            whyWrong: {
+              false: "False is incorrect because partitioning equilibrium directly determines how much solute distributes into the extracting phase."
+            }
+          },
+          {
+            id: "tf-10",
+            text: "TF 10. Separations based on the pH-dependent solubility of oxides and hydroxides usually use weak acids or weak bases.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "false",
+            whyCorrect: "False: selective precipitation/dissolution of metal hydroxides and oxides commonly uses controlled pH / buffers or strong acids/bases (such as NaOH or strong acids) depending on amphoteric/solubility behavior rather than relying solely on weak acids/bases.",
+            whyWrong: {
+              true: "True is incorrect in general textbook analytical chemistry for oxide/hydroxide pH separations, which typically involve controlled pH/buffers and strong acids/bases to adjust hydroxide ion concentration."
+            }
+          },
+          {
+            id: "tf-11",
+            text: "TF 11. To prevent a change in composition, some samples may be preserved by controlling temperature.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: refrigeration or freezing slows microbial activity, volatilization, and chemical/biological degradation during storage.",
+            whyWrong: {
+              false: "False is incorrect because temperature control (cooling/freezing) is a standard sample preservation method."
+            }
+          },
+          {
+            id: "tf-12",
+            text: "TF 12. In liquid-liquid extraction, do not shake the separatory funnel after placing the two liquids in the funnel.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "false",
+            whyCorrect: "False: gentle shaking/mixing (with periodic venting) is necessary to bring the two immiscible phases into contact so the solute can transfer between them.",
+            whyWrong: {
+              true: "True is incorrect because without shaking/mixing, phase contact is minimal and extraction efficiency is poor."
+            }
+          },
+          {
+            id: "tf-s6-1",
+            text: "TF 13 (Page 6 #1). You can wear contact lenses in the lab, even under safety goggles.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "false",
+            whyCorrect: "False: contact lenses are generally discouraged or prohibited in chemical laboratories because chemicals/vapors can get trapped beneath the lens and complicate emergency eye rinsing.",
+            whyWrong: {
+              true: "True is incorrect because contact lenses can trap irritating fumes or splashes against the eye and make removal difficult during emergencies."
+            }
+          },
+          {
+            id: "tf-s6-2",
+            text: "TF 14 (Page 6 #2). Safety goggles are only necessary when working directly with hazardous chemicals.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "false",
+            whyCorrect: "False: safety goggles are required whenever chemical, glassware, thermal, or mechanical hazards are present—or even when nearby lab work poses splash/flying-particle risks.",
+            whyWrong: {
+              true: "True is incorrect because accidents can happen from nearby benches, glassware breakage, or unexpected reactions even if you think a task is routine."
+            }
+          },
+          {
+            id: "tf-s6-3",
+            text: "TF 15 (Page 6 #3). It is important to report all incidents, even minor ones, to a supervisor or safety committee.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: reporting minor spills, near-misses, or exposures helps identify hazards early, provide timely care, and prevent larger accidents.",
+            whyWrong: {
+              false: "False is incorrect because underreporting minor incidents hides recurring risks and delays corrective action."
+            }
+          },
+          {
+            id: "tf-s6-4",
+            text: "TF 16 (Page 6 #4). Do not touch, smell, or taste any chemicals unless specifically instructed to do so.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: never taste or directly touch/inhale lab chemicals unless explicitly instructed and safely guided.",
+            whyWrong: {
+              false: "False is incorrect because tasting, touching, or sniffing unknown/lab chemicals is a major safety hazard."
+            }
+          },
+          {
+            id: "tf-s6-b-1",
+            text: "TF 17 (Page 6 Set 2 #1). Before starting a lab, you should make sure you know where the safety shower is located.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: knowing the location of safety showers, eyewash stations, exits, and fire equipment before starting work saves precious time in an emergency.",
+            whyWrong: {
+              false: "False is incorrect because locating emergency safety equipment beforehand is essential lab preparation."
+            }
+          },
+          {
+            id: "tf-s6-b-2",
+            text: "TF 18 (Page 6 Set 2 #2). You are working in the lab with a solution of sucrose. You recognize this as table sugar. It is okay to have a taste.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "false",
+            whyCorrect: "False: you must never taste anything in a laboratory, even if it is labeled or recognized as a common substance like sucrose/sugar.",
+            whyWrong: {
+              true: "True is incorrect because lab reagents may be contaminated, mixed with other chemicals, or unfit for consumption."
+            }
+          },
+          {
+            id: "tf-s6-b-3",
+            text: "TF 19 (Page 6 Set 2 #3). Do not touch, smell, or taste any chemicals unless specifically instructed to do so.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: avoiding tasting, touching, or directly smelling lab chemicals is a core laboratory safety rule.",
+            whyWrong: {
+              false: "False is incorrect because touching, smelling, or tasting chemicals without explicit safe instruction is unsafe."
+            }
+          },
+          {
+            id: "tf-s6-b-4",
+            text: "TF 20 (Page 6 Set 2 #4). Cryogenic cooling changes the sample from a liquid state to a gaseous state to prevent samples from reacting with the stainless-steel canister.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "false",
+            whyCorrect: "False: cooling lowers temperature (condensing/freezing), whereas changing from liquid to gas is vaporization/boiling.",
+            whyWrong: {
+              true: "True is incorrect because cooling condenses gases or solidifies liquids rather than vaporizing a liquid into a gas."
+            }
+          },
+          {
+            id: "tf-s6-b-5",
+            text: "TF 21 (Page 6 Set 2 #5). Adsorption of the analytes on the surface of the collection and storage tools is a source of errors during sampling.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: adsorption onto container or sampling tool walls can remove analyte from the sample and bias results low.",
+            whyWrong: {
+              false: "False is incorrect because surface adsorption is a recognized sampling error."
+            }
+          },
+          {
+            id: "tf-s6-b-6",
+            text: "TF 22 (Page 6 Set 2 #6). Sediments from the bottom of oceans can be collected with a bottom grab sampler.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: bottom grab samplers are used to collect sediment from the bottom of bodies of water.",
+            whyWrong: {
+              false: "False is incorrect because bottom grab samplers are designed for bottom sediment collection."
+            }
+          },
+          {
+            id: "tf-s6-c-1",
+            text: "TF 23 (Page 6 Set 3 #1). Avoid combining acids and bases unless specifically instructed to do so",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: mixing acids and bases can generate significant heat, splattering, or hazardous fumes if not done with proper procedure and supervision.",
+            whyWrong: {
+              false: "False is incorrect because uncontrolled mixing of acids and bases can cause violent exothermic reactions or splashing."
+            }
+          },
+          {
+            id: "tf-s6-c-2",
+            text: "TF 24 (Page 6 Set 3 #2). You are working in the lab with a solution of sucrose. You recognize this as table sugar. It is not okay to have a taste.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: tasting anything in the laboratory is not okay, even if the compound is familiar like sucrose.",
+            whyWrong: {
+              false: "False is incorrect because lab materials must never be tasted."
+            }
+          },
+          {
+            id: "tf-s6-c-3",
+            text: "TF 25 (Page 6 Set 3 #3). Lab coat must be made from fabrics (cotton) and not flammable.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: 100% cotton or flame-resistant natural fibers are preferred over synthetic fabrics (like polyester/nylon) that can melt onto skin when exposed to heat or flames.",
+            whyWrong: {
+              false: "False is incorrect because synthetic/flammable fabrics pose greater melt-burn hazards than cotton/flame-resistant lab coats."
+            }
+          },
+          {
+            id: "tf-s6-c-4",
+            text: "TF 26 (Page 6 Set 3 #4). The gross sample is reduced to provide a laboratory sample.",
+            options: [
+              { key: "true", label: "True" },
+              { key: "false", label: "False" }
+            ],
+            correct: "true",
+            whyCorrect: "True: the gross sample is homogenized and subsampled/reduced to obtain a representative laboratory sample.",
+            whyWrong: {
+              false: "False is incorrect because sample reduction converts the gross sample into a manageable laboratory sample."
+            }
+          }
+        ]
+      },
+      {
+        section: "Part 3: Essay / Open-Ended Questions (Give Reason & Discuss)",
+        type: "essay",
+        questions: [
+          {
+            id: "essay-r-a",
+            text: "Give Reason (a): It is essential to always dilute acids or bases by adding them to water.",
+            answerEn: "Diluting an acid or base (especially concentrated acids like sulfuric acid) is often strongly exothermic. Adding the concentrated acid/base slowly to a larger volume of water allows the water's high heat capacity to absorb and dissipate the heat safely. If water is added to a small amount of concentrated acid, the water can boil/flash instantaneously, causing dangerous spattering or boiling of hot acid.",
+            answerAr: "تخفيف الأحماض أو القواعد (خصوصاً الأحماض المركزة مثل حمض الكبريتيك) غالباً ما يكون مصحوباً بانطلاق حرارة عالية. إضافة الحمض أو القاعدة تدريجياً إلى كمية أكبر من الماء تسمح للماء بامتصاص وتبديد الحرارة بأمان بفضل سعته الحرارية العالية. أما إضافة الماء فوق كمية قليلة من الحمض المركز فقد تؤدي إلى غليان مفاجئ وتطاير رذاذ الحمض الساخن بشكل خطير."
+          },
+          {
+            id: "essay-r-b",
+            text: "Give Reason (b): Bringing solid samples into solutions using acid or bases is advantageous.",
+            answerEn: "Many analytical techniques require liquid/homogeneous solutions rather than solid particles. Acids or bases dissolve/digest solid matrices by protonation, complexation, or chemical reaction, liberating analytes into a uniform liquid phase, improving sample homogeneity, and enabling accurate wet-chemical or instrumental analysis.",
+            answerAr: "كثير من طرق التحليل الكيميائي تتطلب محاليل متجانسة بدلاً من العينات الصلبة. استخدام الأحماض أو القواعد يساعد على إذابة أو هضم المصفوفة الصلبة وتحرير المواد المراد تحليلها في محلول متجانس، مما يحسن تجانس العينة ويسهّل إجراء التحليل بدقة عالية."
+          },
+          {
+            id: "essay-r-c",
+            text: "Give Reason (c): A regulator that has been previously employed with hydrogen must never be utilized with oxygen.",
+            answerEn: "A regulator previously used with hydrogen may retain trace residual hydrogen or lubricants/contaminants, and oxygen is a strong oxidizer that supports combustion. Combining residual fuel/hydrogen or organic trace residues with high-pressure oxygen creates a severe risk of fire or explosion.",
+            answerAr: "المنظم الذي استُخدم سابقاً مع الهيدروجين قد يحتفظ بآثار متبقية من الهيدروجين أو مواد تشحيم، بينما يُعد الأكسجين عاملاً مؤكسداً قوياً يساعد على الاشتعال. اختلاط بقايا الهيدروجين أو المواد القابلة للاشتعال مع الأكسجين عالي الضغط يشكل خطراً كبيراً لحدوث حريق أو انفجار."
+          },
+          {
+            id: "essay-d-a",
+            text: "Discuss (a): Microwave digestion.",
+            answerEn: "Microwave digestion uses microwave energy in closed (or pressurized) vessels containing acid/oxidizing reagents to heat and decompose samples rapidly and efficiently. Because heating occurs directly inside the polar solvent/mixture under elevated temperature and pressure, digestion times are much shorter than conventional hot-plate heating and volatile analyte losses are minimized.",
+            answerAr: "الهضم بالميكروويف يعتمد على طاقة الميكروويف داخل أوعية محكمة أو مضغوطة تحتوي على أحماض أو مواد مؤكسدة لتفكيك العينات بسرعة وكفاءة. وبما أن التسخين يتم مباشرة داخل المحلول تحت ضغط ودرجة حرارة مرتفعة، فإن زمن الهضم يكون أقصر بكثير من التسخين التقليدي كما يقل فقدان المواد المتطايرة."
+          },
+          {
+            id: "essay-d-b",
+            text: "Discuss (b): Dry ashing.",
+            answerEn: "Dry ashing involves placing a sample in an open crucible (e.g., porcelain or platinum) and heating it at high temperature (typically ~450–600°C) in a muffle furnace to burn off organic matter, leaving behind inorganic ash/oxides for dissolution and analysis. It is simple and handles large sample sizes, but it is time-consuming and can cause loss of volatile elements (such as Hg, As, Cd, Pb) or retention on crucible walls.",
+            answerAr: "الترميد الجاف يتضمن وضع العينة في بوتقة مفتوحة (مثل الخزف أو البلاتين) وتسخينها على درجات حرارة عالية (غالباً حوالي 450–600°م) في فرن الترميد لحرق المواد العضوية وتبقية الرماد غير العضوي لإذابته وتحليله. يتميز ببساطته وملاءمته للعينات الكبيرة، لكنه يستغرق وقتاً طويلاً وقد يسبب فقدان العناصر المتطايرة أو التصاق بعض المكونات بجدار البوتقة."
+          },
+          {
+            id: "essay-d-c",
+            text: "Discuss (c): Wet ashing.",
+            answerEn: "Wet ashing (wet digestion) decomposes organic matter using liquid oxidizing acids or acid mixtures (such as HNO₃, H₂SO₄, HClO₄, or H₂O₂) often with heating. Because it operates at lower temperatures than dry ashing in solution, it reduces volatilization losses of many elements and digests samples faster, though it requires careful reagent handling, fume hood use, and adds reagent blank contributions.",
+            answerAr: "الترميد الرطب (الهضم الرطب) يعتمد على تفكيك المواد العضوية باستخدام أحماض مؤكسدة سائلة أو مخاليط حمضية (مثل حمض النيتريك أو الكبريتيك أو فوق أكسيد الهيدروجين) غالباً مع التسخين. نظراً لأنه يتم عند درجات حرارة أقل من الترميد الجاف، فإنه يقلل من فقدان كثير من العناصر بالتطاير ويكون أسرع، لكنه يتطلب حذراً في التعامل مع الأحماض وتوفير شفاطات مناسبة ومراعاة قيمة المحلول المرجعي (Blank)."
+          },
+          {
+            id: "essay-d-d",
+            text: "Discuss (d): Four types of random sampling.",
+            answerEn: "Common probability/random sampling approaches include: (1) Simple random sampling, where every unit/portion has an equal chance of selection; (2) Stratified random sampling, where the population is divided into distinct strata (homogeneous groups) and random samples are drawn from each; (3) Systematic sampling, where units are selected at regular intervals after a random start; and (4) Cluster sampling, where the population is divided into clusters/subgroups and whole clusters are selected randomly.",
+            answerAr: "تشمل أنواع العينات العشوائية الشائعة: (1) العينة العشوائية البسيطة (Simple random sampling): حيث يكون لكل وحدة في المجتمع فرصة متساوية للاختيار؛ (2) العينة العشوائية الطبقية (Stratified random sampling): حيث يُقسَّم المجتمع إلى طبقات متجانسة ويُختار عشوائياً من كل طبقة؛ (3) العينة المنتظمة (Systematic sampling): حيث يتم الاختيار على فترات منتظمة بعد نقطة بداية عشوائية؛ (4) العينة العنقودية (Cluster sampling): حيث يُقسَّم المجتمع إلى عناقيد/مجموعات ويتم اختيار عناقيد كاملة عشوائياً."
+          },
+          {
+            id: "essay-d-e",
+            text: "Discuss (e): Separating metal ions as chelates.",
+            answerEn: "Chelating ligands (multidentate ligands) bind metal ions at two or more donor atoms to form stable ring structures called chelates. Metal chelates are often neutral and lipophilic (soluble in organic solvents), enabling selective solvent extraction from aqueous solutions or chromatographic separation based on stability constants, pH control, and ligand selectivity.",
+            answerAr: "تعمل العوامل المخلّبة (الروابط متعددة المخالب) على الارتباط بأيونات الفلزات عبر ذرتين مانحتين أو أكثر لتكوين مركبات حلقية مستقرة تُسمى المخلبات (Chelates). غالباً ما تكون هذه المخلبات متعادلة وقابلة للذوبان في المذيبات العضوية، مما يسمح بفصل أيونات الفلزات بالاستخلاص بالمذيبات من المحاليل المائية أو بالكروماتوغرافيا تبعاً لثوابت الاستقرار والتحكم في الأس الهيدروجيني (pH)."
+          },
+          {
+            id: "essay-d-f",
+            text: "Discuss (f): Separating metal ions as nitrates.",
+            answerEn: "Metal ions can be separated or conditioned using nitrate media/salts because many metal nitrates show distinct solubilities, complexation behavior in concentrated nitric acid, or thermal decomposition characteristics. For example, selective extraction or ion-exchange/nitrate-complex behavior in nitric acid media can help isolate certain metal ions or convert samples into soluble nitrate forms prior to further separation or analysis.",
+            answerAr: "يمكن فصل أو تهيئة أيونات الفلزات في صورة نترات أو أوساط نتراتية نظراً لاختلاف ذائبية أملاح النترات وسلوك المعقدات في أوساط حمض النيتريك وكذلك سلوك التفكك الحراري. فعلى سبيل المثال، تُستخدم أوساط حمض النيتريك للحصول على محاليل نتراتية ذائبة أو لفصل بعض الفلزات عبر الاستخلاص أو التبادل الأيوني قبل الخطوات التحليلية اللاحقة."
+          },
+          {
+            id: "essay-d-g",
+            text: "Discuss (g): Liquid-liquid extractions.",
+            answerEn: "Liquid-liquid extraction (solvent extraction) separates solutes based on their relative solubilities/partitioning between two immiscible or partially miscible liquid phases, typically an aqueous phase and an organic solvent. By shaking/mixing (with venting) and allowing phase separation, analytes partition according to their distribution ratio (D), which can be tuned via pH, complexing agents, or repeated extractions.",
+            answerAr: "الاستخلاص السائل-السائل (Liquid-liquid extraction) يعتمد على فصل المواد المذابة بناءً على اختلاف ذائبيتها وتوزيعها بين سائلين غير قابلين للامتزاج (عادةً طور مائي وطور عضوي). يتم رجّ الطورين مع التنفيس الدوري ثم تركهما للانفصال، وتتوزع المادة المذابة وفق معامل التوزيع الذي يمكن التحكم فيه بتغيير الأس الهيدروجيني (pH) أو إضافة عوامل معقدة أو تكرار الاستخلاص."
+          },
+          {
+            id: "essay-d-h",
+            text: "Discuss (h): Crushing and grinding.",
+            answerEn: "Crushing and grinding are mechanical size-reduction operations applied to solid samples to decrease particle size, increase specific surface area, and improve homogeneity. Smaller, more uniform particles dissolve or react faster during extraction/digestion and reduce subsampling error when taking a small test portion for analysis, though care is needed to avoid overheating, contamination from grinding surfaces, or loss of volatile components.",
+            answerAr: "التكسير والطحن هما عمليتان ميكانيكيتان لتقليل حجم جسيمات العينات الصلبة لزيادة مساحة السطح وتحسين التجانس. يؤدي صغر حجم الجسيمات وتجانسها إلى سرعة الذوبان أو التفاعل أثناء الهضم والاستخلاص ويقلل من أخطاء أخذ الجزء التحليلي الصغير، مع ضرورة تجنب ارتفاع الحرارة أو التلوث من أدوات الطحن أو فقدان المكونات المتطايرة."
+          },
+          {
+            id: "essay-d-i",
+            text: "Discuss (i): Glass containers for sample collection.",
+            answerEn: "Glass containers are chemically inert toward many organic solvents and do not easily allow gas permeation compared to many plastics, making them suitable for organic compounds and general storage. However, glass surfaces can adsorb trace metal ions or release alkali/silicate species (especially in alkaline solutions or at trace levels) and are fragile/breakable.",
+            answerAr: "تتميز العبوات الزجاجية بخمولها الكيميائي تجاه كثير من المذيبات العضوية ونفاذيتها المنخفضة للغازات مقارنة بكثير من أنواع البلاستيك، مما يجعلها مناسبة للمركبات العضوية. ومع ذلك، قد تمتص الأسطح الزجاجية أيونات الفلزات النزرة أو تطلق بعض الأيونات في المحاليل القلوية، كما أنها قابلة للكسر."
+          },
+          {
+            id: "essay-d-j",
+            text: "Discuss (j): Plastic containers for sample collection.",
+            answerEn: "Plastic containers (such as polyethylene, polypropylene, or PTFE) are lightweight, shatter-resistant, and generally preferred for trace metal analysis because they exhibit lower adsorption of many metal ions than glass. Conversely, plastics can sorb certain organic compounds, allow slow gas permeation over time, or leach plasticizers/additives if improper plastic grades are used.",
+            answerAr: "تتميز العبوات البلاستيكية (مثل البولي إيثيلين أو البولي بروبيلين أو PTFE) بخفة وزنها ومقاومتها للكسر، وتُفضَّل غالباً في تحليل العناصر النزرة لأنها أقل امتزازاً لأيونات الفلزات مقارنة بالزجاج. في المقابل، قد يمتص البلاستيك بعض المركبات العضوية أو يسمح بنفاذ الغازات ببطء أو يطلق بعض الإضافات الكيميائية إذا لم يُختر النوع المناسب."
+          }
+        ]
+      }
+    ];
+
+    let totalSelectable = 0;
+    const state = {
+      answered: {}, // questionId -> { chosenKey, isCorrect }
+      essayEn: {},  // questionId -> boolean
+      essayAr: {}   // questionId -> boolean
+    };
+
+    function countSelectable() {
+      totalSelectable = 0;
+      quizData.forEach(sec => {
+        if (sec.type === "mcq") {
+          totalSelectable += sec.questions.length;
+        }
+      });
+    }
+
+    function updateScoreboard() {
+      let answeredCount = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+
+      Object.values(state.answered).forEach(entry => {
+        answeredCount++;
+        if (entry.isCorrect) correctCount++;
+        else wrongCount++;
+      });
+
+      document.getElementById("stat-answered").textContent = `Answered: ${answeredCount} / ${totalSelectable}`;
+      document.getElementById("stat-correct").textContent = `Correct: ${correctCount}`;
+      document.getElementById("stat-wrong").textContent = `Incorrect: ${wrongCount}`;
+    }
+
+    function selectOption(qId, chosenKey, correctKey, whyCorrect, whyWrongMap) {
+      const isCorrect = chosenKey === correctKey;
+      state.answered[qId] = { chosenKey, isCorrect };
+
+      const qCard = document.getElementById(`q-${qId}`);
+      const buttons = qCard.querySelectorAll(".option-btn");
+      buttons.forEach(btn => {
+        const optKey = btn.getAttribute("data-key");
+        btn.disabled = true;
+        btn.classList.remove("selected-correct", "selected-wrong", "reveal-correct");
+
+        if (isCorrect) {
+          if (optKey === chosenKey) {
+            btn.classList.add("selected-correct");
+          }
+        } else {
+          if (optKey === chosenKey) {
+            btn.classList.add("selected-wrong");
+          }
+          if (optKey === correctKey) {
+            btn.classList.add("reveal-correct");
+          }
+        }
+      });
+
+      const fb = document.getElementById(`fb-${qId}`);
+      fb.className = `feedback-box visible ${isCorrect ? "feedback-correct" : "feedback-wrong"}`;
+
+      if (isCorrect) {
+        fb.innerHTML = `
+          <div class="feedback-line"><strong>Correct Answer!</strong></div>
+          <div class="feedback-line"><strong>Why it is correct:</strong> ${whyCorrect}</div>
+        `;
+      } else {
+        const wrongReason = whyWrongMap[chosenKey] || "This choice does not match the scientifically accurate answer for this question.";
+        fb.innerHTML = `
+          <div class="feedback-line"><strong>Incorrect Answer.</strong></div>
+          <div class="feedback-line"><strong>Why your choice is wrong:</strong> ${wrongReason}</div>
+          <div class="feedback-line"><strong>Why the correct answer (${correctKey}) is right:</strong> ${whyCorrect}</div>
+        `;
+      }
+
+      updateScoreboard();
+    }
+
+    function toggleEssayAnswer(qId, lang) {
+      if (lang === "en") {
+        state.essayEn[qId] = !state.essayEn[qId];
+        const box = document.getElementById(`essay-en-${qId}`);
+        box.classList.toggle("visible", state.essayEn[qId]);
+      } else if (lang === "ar") {
+        state.essayAr[qId] = !state.essayAr[qId];
+        const box = document.getElementById(`essay-ar-${qId}`);
+        box.classList.toggle("visible", state.essayAr[qId]);
+      }
+    }
+
+    function resetAll() {
+      state.answered = {};
+      state.essayEn = {};
+      state.essayAr = {};
+      renderQuiz();
+      updateScoreboard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderQuiz() {
+      const root = document.getElementById("quiz-root");
+      root.innerHTML = "";
+
+      quizData.forEach(sec => {
+        const sectionEl = document.createElement("div");
+        sectionEl.className = "section-card";
+
+        const h2 = document.createElement("h2");
+        h2.className = "section-title";
+        h2.textContent = sec.section;
+        sectionEl.appendChild(h2);
+
+        sec.questions.forEach(q => {
+          const item = document.createElement("div");
+          item.className = "question-item";
+          item.id = `q-${q.id}`;
+
+          const qText = document.createElement("div");
+          qText.className = "q-text";
+          qText.textContent = q.text;
+          item.appendChild(qText);
+
+          if (sec.type === "mcq") {
+            const optsWrap = document.createElement("div");
+            optsWrap.className = "options-list";
+
+            q.options.forEach(opt => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "option-btn";
+              btn.setAttribute("data-key", opt.key);
+              btn.textContent = opt.label;
+              btn.onclick = () => selectOption(q.id, opt.key, q.correct, q.whyCorrect, q.whyWrong);
+              optsWrap.appendChild(btn);
+            });
+
+            item.appendChild(optsWrap);
+
+            const fb = document.createElement("div");
+            fb.className = "feedback-box";
+            fb.id = `fb-${q.id}`;
+            item.appendChild(fb);
+          } else if (sec.type === "essay") {
+            const controls = document.createElement("div");
+            controls.className = "essay-controls";
+
+            const btnEn = document.createElement("button");
+            btnEn.type = "button";
+            btnEn.className = "btn-essay";
+            btnEn.textContent = "Show / Hide Answer (English)";
+            btnEn.onclick = () => toggleEssayAnswer(q.id, "en");
+
+            const btnAr = document.createElement("button");
+            btnAr.type = "button";
+            btnAr.className = "btn-essay-ar";
+            btnAr.textContent = "إظهار / إخفاء الإجابة (بالعربية)";
+            btnAr.onclick = () => toggleEssayAnswer(q.id, "ar");
+
+            controls.appendChild(btnEn);
+            controls.appendChild(btnAr);
+            item.appendChild(controls);
+
+            const boxEn = document.createElement("div");
+            boxEn.className = "essay-answer-box";
+            boxEn.id = `essay-en-${q.id}`;
+            boxEn.innerHTML = `<span class="badge-label badge-en">English Answer</span><div>${q.answerEn}</div>`;
+            item.appendChild(boxEn);
+
+            const boxAr = document.createElement("div");
+            boxAr.className = "essay-answer-box arabic-box";
+            boxAr.id = `essay-ar-${q.id}`;
+            boxAr.innerHTML = `<span class="badge-label badge-ar">الإجابة بالعربية</span><div>${q.answerAr}</div>`;
+            item.appendChild(boxAr);
+          }
+
+          sectionEl.appendChild(item);
+        });
+
+        root.appendChild(sectionEl);
+      });
+    }
+
+    countSelectable();
+    renderQuiz();
+    updateScoreboard();
+  </script>
+</body>
+</html>
